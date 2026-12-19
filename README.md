@@ -1,36 +1,9 @@
-Introduction:
-This project explores which climate and human-driven factors best predict global mean sea level rise to help inform environmental policy.
-Using historical sea level records alongside chemical emissions, temperature, and glacier data from 1880 to 2023, the analysis starts with a simple
-time-based baseline before moving to multi-driver modeling. Initial exploration shows that global sea levels have risen roughly 10 inches
-since 1880 and are accelerating, while a basic time-only regression explains 97.6% of historical variance (R² = 0.976). However, because
-time is not a physical cause and the real-world drivers all trend tightly together, more rigorous modeling is needed to isolate actionable
-policy targets.
+Introduction: This project identifies factors such as chemical emissions, temperature, population, and glacier melting that predict sea level rise to help in forming environmental policy. This issue should be significantly mitigated in the near future, as since 1880, the global sea level has risen close to 10 inches and is accelerating, threatening coastlines with erosion and damaging infrastructure. We compare different modeling strategies against a baseline of a simple linear regression (R^2 = 0.976) to best determine which factors are most important to base policy around.
 
-Data Description:
-The baseline model uses NOAA PSL's monthly global sea level dataset spanning 1900 to 2018 (1,428 observations). To investigate actual climate
-drivers, the project expands to a 144-year annual dataset (1880–2023) prepared via src/data_prep.py. The target variable comes from US EPA
-Climate Indicators, splicing CSIRO tide-gauge reconstructions (through 2013) with NOAA satellite altimetry (after 2013, shifted by 0.17 inches
-to align over their 1993–2013 overlap). Candidate predictors combine NASA GISTEMP global temperature anomalies and Our World in Data records
-for population, methane, nitrous oxide, and cumulative CO2 by source (coal, oil, gas, cement, and land use) across 1880–2023, alongside modern
-series for NOAA Mauna Loa atmospheric CO2 (1959–2023) and WGMS glacier cumulative mass balance (1956–2023).
+Data Description: The baseline model uses NOAA’s monthly global sea level dataset from 1900 to 2018 (1,428 observations). We also use another dataset spanning 1880 to 2023 from https://datahub.io/core/sea-level-rise (epa-sea-level.csv) prepared using src/data_prep.py. The target variable comes from US EPA Climate Indicators, splicing CSIRO tide-gauge reconstructions (through 2013) with NOAA satellite imaging (after 2013, shifted by 0.17 inches to align over their overlap from 1993 to 2013). Candidate predictors combine NASA GISTEMP global temperature anomalies and Our World in Data records for population, methane, nitrous oxide, and cumulative CO2 by source (coal, oil, gas, cement, and land use) across 1880 to 2023, alongside modern series for NOAA Mauna Loa atmospheric CO2 (1959 - 2023) and WGMS glacier cumulative mass balance (1956 - 2023).
 
-Models and Methods:
-To establish a benchmark, a simple linear regression was fit on the NOAA monthly series using date converted into approximate
-monthly increments as the sole input. Exploratory analysis on the EPA annual dataset then examines historical rise rates across eras and
-evaluates candidate predictors using pairwise correlations and Variance Inflation Factors (VIF), where values above 10 flag severe
-multicollinearity. To move beyond in-sample time trends, the workflow transitions to later modeling physical drivers using a
-chronological train/test split with 2000–2023 held out for testing.
+Models and Methods: The benchmark for our models was a simple linear regression fit to the NOAA dataset. The prepared EPA (datahub) dataset is used to test the accuracy of our models in projecting into the future. Candidate predictors are found using pairwise correlations and Variance Inflation Factors (VIF), where high values (>10) can indicate multiple factors measuring essentially the same effect. A train/test split with testing on the interval 2000 - 2023 revealed ridge regression, known to deal with multicollinearity well, as potentially suitable for predictions, but this was beat by a two-stage linear model by having CO2 emissions predict temperature rise which then predict sea level rise. 
 
-Results and Interpretation:
-The time-only linear regression achieved an R² of 0.976 and an MSE of 14.08, showing that sea level rise was roughly linear over the 1900–2018
-window. Because it was evaluated on its training data, however, this score does not reflect true forecasting ability, nor does it explain what
-drives the rise. Exploratory analysis of the 1880–2023 EPA series reveals that sea level rise is clearly speeding up, climbing from an average
-of 0.99 mm/yr (1880–1929) to 1.71 mm/yr (1930–1979) and 2.82 mm/yr (1980–2023). Meanwhile, all ten candidate drivers trend strongly over the
-same period—nine moving positively with temperature and glacier mass balance moving negatively—pushing correlations near 1 and showing that
-simple correlation cannot separate individual driver effects.
+Results and Interpretation: Sea level rise is roughly linear from 1900 to 2018 as shown in the simple regression baseline. The rate of sea level rise increased from roughly 0.99 mm/yr to 2.82 mm/yr from 1880 to 2023. Ten candidate factors were found, nine positively correlated with rising temperatures (land and sea) and one (glacier mass) negatively correlated. All correlations were found to be strong (absolute value >= 0.9).
 
-Conclusion and Next Steps:
-While a simple time trend captures the historical upward trajectory of global sea levels, understanding this accelerating rise requires shifting
-from date-based baselines to physical and human-based drivers. Future modeling should include retesting the time-trend baseline on
-the EPA dataset over the 2000–2023 test split, fitting multi-driver models that address heavy multicollinearity, and translating the strongest
-out-of-sample predictors into targeted environmental policy recommendations.
+Conclusion and Next Steps: Cumulative land and coal usage, followed by methane and N2O emissions, are found to be the strongest predictors (by lower single predictor forecast error) of sea level rise. This roughly translates into processes like deforestation, urbanization, electricity generation, and agriculture (such as land transformation and cows, which can produce lots of methane and N2O from fertilizer) being high priority in regulating through disincentivizing pollution while still maintaining enough supply to people. Future modeling might try fitting alternative multi-driver models that address heavy multicollinearity or testing other factors to try finding more predictors that are commonly overlooked (such as agricultural impact which is already included).
